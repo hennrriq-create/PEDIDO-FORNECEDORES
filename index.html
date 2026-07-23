@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pedidos">
+<title>Pedidos por Fornecedor</title>
+<style>
+  :root{
+    --red: #E4002B;
+    --red-dark: #A80021;
+    --black: #1A1A1A;
+    --cream: #FFF8F0;
+    --line: #E8DDD3;
+    --gray: #8A8078;
+    --green: #1E8A4C;
+    --green-bg: #E8F5EC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--cream);
+    color: var(--black);
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top);
+  }
+  .hidden{display:none !important;}
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:20px 16px 100px;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 4px 22px;
+  }
+  .back-btn{
+    width:38px;height:38px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:white;
+    font-size:18px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    touch-action:manipulation;
+  }
+  .logo{
+    width:44px;height:44px;border-radius:50%;
+    background: var(--red);
+    display:flex;align-items:center;justify-content:center;
+    color:white;font-weight:800;font-size:18px;
+    flex-shrink:0;
+    box-shadow: 0 3px 8px rgba(228,0,43,0.3);
+    text-transform:uppercase;
+  }
+  h1{
+    font-size:19px;
+    margin:0;
+    letter-spacing:-0.2px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .sub{
+    font-size:13px;
+    color:var(--gray);
+    margin-top:2px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .backup-row{
+    display:flex;
+    gap:16px;
+    padding:0 4px 16px;
+  }
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--red);
+    font-size:12.5px;
+    font-weight:700;
+    padding:0;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .link-btn:hover{text-decoration:underline;}
+  .card{
+    background:white;
+    border-radius:14px;
+    border:1px solid var(--line);
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .row-input{
+    display:flex;
+    gap:10px;
+    padding:14px;
+  }
+  .row-input input{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px;
+    font-size:16px;
+    font-family:inherit;
+    min-width:0;
+  }
+  /* Supplier list */
+  .supplier-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .supplier-item:last-child{border-bottom:none;}
+  .supplier-avatar{
+    width:42px;height:42px;
+    border-radius:50%;
+    background:var(--black);
+    color:white;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    font-size:16px;
+    flex-shrink:0;
+    text-transform:uppercase;
+  }
+  .supplier-info{flex:1;min-width:0;}
+  .supplier-name{font-size:15px;font-weight:700;}
+  .supplier-meta{font-size:12.5px;color:var(--gray);margin-top:1px;}
+  .chevron{color:var(--gray);font-size:18px;flex-shrink:0;}
+  .del-supplier{
+    width:30px;height:30px;
+    border:none;
+    background:transparent;
+    color:var(--gray);
+    font-size:16px;
+    cursor:pointer;
+    flex-shrink:0;
+    touch-action:manipulation;
+  }
+  .del-supplier:active{color:var(--red);}
+  .add-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:14px;
+  }
+  .add-row input{
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px;
+    font-size:16px;
+    font-family:inherit;
+    min-width:0;
+  }
+  .add-row input.name{flex:1 1 60%;}
+  .add-row input.unit{flex:1 1 30%;}
+  .add-btn{
+    background:var(--black);
+    color:white;
+    border:none;
+    border-radius:9px;
+    padding:12px 16px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+    flex:1 1 100%;
+    touch-action:manipulation;
+  }
+  .section-label{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--gray);
+    padding:14px 14px 4px;
+  }
+  .section-label-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 14px 4px;
+  }
+  .manage-btn{
+    background:none;
+    border:none;
+    color:var(--gray);
+    font-size:12px;
+    font-weight:700;
+    padding:4px 0;
+    cursor:pointer;
+    font-family:inherit;
+    touch-action:manipulation;
+  }
+  .manage-btn:active{color:var(--red);}
+  .empty{
+    padding:30px 14px;
+    text-align:center;
+    color:var(--gray);
+    font-size:13.5px;
+  }
+  /* Novo pedido - botão destaque */
+  .new-order-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    background:var(--red);
+    color:white;
+    border:none;
+    border-radius:12px;
+    padding:16px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    margin-bottom:14px;
+    box-shadow:0 4px 14px rgba(228,0,43,0.3);
+    touch-action:manipulation;
+  }
+  /* Pedidos list */
+  .order-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+  }
+  .order-item:last-child{border-bottom:none;}
+  .order-info{flex:1;min-width:0;}
+  .order-date{font-size:14.5px;font-weight:700;}
+  .order-meta{font-size:12.5px;color:var(--gray);margin-top:2px;}
+  .status-badge{
+    font-size:10.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    padding:4px 9px;
+    border-radius:20px;
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+  .status-aberto{background:#FFF1D6;color:#946200;}
+  .status-enviado{background:var(--green-bg);color:var(--green);}
+  .del-order{
+    width:28px;height:28px;
+    border:none;
+    background:transparent;
+    color:var(--gray);
+    font-size:14px;
+    cursor:pointer;
+    flex-shrink:0;
+    touch-action:manipulation;
+  }
+  .del-order:active{color:var(--red);}
+  .product{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .product:last-child{border-bottom:none;}
+  .product-info{flex:1;min-width:0;}
+  .product-name{
+    font-size:14.5px;
+    font-weight:600;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .product-unit{font-size:12px;color:var(--gray);}
+  .last-qty{
+    font-size:11.5px;
+    color:var(--red);
+    font-weight:600;
+    margin-left:6px;
+  }
+  .qty-control{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    flex-shrink:0;
+    margin-right:2px;
+  }
+  .qty-btn{
+    width:36px;height:36px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--cream);
+    font-size:19px;
+    font-weight:600;
+    color:var(--red);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;
+    touch-action:manipulation;
+  }
+  .qty-btn:active{background:var(--line);}
+  .qty-input{
+    width:44px;
+    text-align:center;
+    border:none;
+    background:transparent;
+    font-size:16px;
+    font-weight:700;
+    font-family:inherit;
+    -moz-appearance:textfield;
+  }
+  .qty-input::-webkit-outer-spin-button,
+  .qty-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .total-badge{
+    font-size:12px;
+    color:var(--gray);
+    padding:0 14px 10px;
+  }
+  .status-banner{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--green-bg);
+    color:var(--green);
+    font-size:12.5px;
+    font-weight:600;
+    padding:10px 14px;
+    border-radius:10px;
+    margin-bottom:14px;
+  }
+  .actions{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    background:linear-gradient(to top, var(--cream) 70%, transparent);
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .actions-inner{
+    max-width:640px;
+    margin:0 auto;
+    display:flex;
+    gap:10px;
+  }
+  .btn{
+    flex:1;
+    padding:15px;
+    border-radius:12px;
+    border:none;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    font-family:inherit;
+    touch-action:manipulation;
+  }
+  .btn-primary{background:var(--red);color:white;box-shadow:0 4px 14px rgba(228,0,43,0.35);}
+  .btn-primary:active{background:var(--red-dark);}
+  .btn-secondary{
+    background:white;color:var(--black);
+    border:1px solid var(--line);
+    flex:0 0 auto;padding:14px 18px;
+  }
+  .modal-bg{
+    display:none;
+    position:fixed;inset:0;
+    background:rgba(26,26,26,0.5);
+    z-index:50;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .modal-bg.open{display:flex;}
+  .modal{
+    background:white;width:100%;max-width:640px;
+    border-radius:18px 18px 0 0;
+    padding:20px 18px calc(28px + env(safe-area-inset-bottom));
+    max-height:80vh;overflow-y:auto;
+  }
+  .modal h2{font-size:16px;margin:0 0 4px;}
+  .modal .hint{font-size:12.5px;color:var(--gray);margin-bottom:14px;}
+  .modal textarea{
+    width:100%;min-height:220px;
+    border:1px solid var(--line);
+    border-radius:10px;padding:12px;
+    font-size:14px;
+    font-family: ui-monospace, monospace;
+    line-height:1.5;resize:vertical;
+    color:var(--black);background:var(--cream);
+  }
+  .modal-actions{display:flex;gap:10px;margin-top:14px;}
+  .manage-add{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding-bottom:14px;
+    margin-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .manage-add input{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px;
+    font-size:15px;
+    font-family:inherit;
+    min-width:0;
+  }
+  .manage-add input.name{flex:1 1 60%;}
+  .manage-add input.unit{flex:1 1 30%;}
+  .manage-row{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .manage-row:last-child{border-bottom:none;}
+  .manage-row input{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 10px;
+    font-size:15px;
+    font-family:inherit;
+    min-width:0;
+  }
+  .manage-row input.m-name{flex:1 1 55%;}
+  .manage-row input.m-unit{flex:1 1 25%;}
+  .manage-del{
+    width:34px;height:34px;
+    border:none;
+    background:var(--cream);
+    border-radius:8px;
+    color:var(--red);
+    font-size:15px;
+    cursor:pointer;
+    flex-shrink:0;
+    touch-action:manipulation;
+  }
+  .toast{
+    position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;
+    transform:translateX(-50%) translateY(-60px);
+    background:var(--black);color:white;
+    padding:10px 18px;border-radius:20px;
+    font-size:13.5px;font-weight:600;
+    opacity:0;transition:transform .25s ease, opacity .25s ease;
+    z-index:100;white-space:nowrap;
+    max-width:90vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ===== TELA 1: LISTA DE FORNECEDORES ===== -->
+<div class="wrap" id="listView">
+  <header>
+    <div class="logo">📦</div>
+    <div>
+      <h1>Meus Pedidos</h1>
+      <div class="sub">Escolha um fornecedor</div>
+    </div>
+  </header>
+
+  <div class="backup-row">
+    <button class="link-btn" onclick="exportBackup()">⬇ Exportar backup</button>
+    <button class="link-btn" onclick="document.getElementById('importFile').click()">⬆ Importar backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+
+  <div class="card">
+    <div class="section-label">Fornecedores cadastrados</div>
+    <div id="supplierList"></div>
+    <div class="row-input">
+      <input id="newSupplierName" type="text" placeholder="Nome do fornecedor (ex: Coca-Cola)">
+    </div>
+    <div style="padding:0 14px 14px;">
+      <button class="add-btn" style="width:100%" onclick="addSupplier()">+ Adicionar fornecedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TELA 2: PEDIDOS DE UM FORNECEDOR ===== -->
+<div class="wrap hidden" id="ordersView">
+  <header>
+    <button class="back-btn" onclick="showListView()">←</button>
+    <div>
+      <h1 id="ordersSupplierTitle">Fornecedor</h1>
+      <div class="sub">Pedidos deste fornecedor</div>
+    </div>
+  </header>
+
+  <button class="new-order-btn" onclick="startNewOrder()">+ Novo pedido</button>
+
+  <div class="card">
+    <div class="row-input">
+      <input id="vendorContact" type="text" placeholder="Nome do vendedor / contato (opcional)">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label-row">
+      <div class="section-label" style="padding:0">Histórico de pedidos</div>
+      <button class="manage-btn" onclick="openManageModal()">⚙ Produtos</button>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<!-- ===== TELA 3: EDITAR UM PEDIDO ===== -->
+<div class="wrap hidden" id="editorView">
+  <header>
+    <button class="back-btn" onclick="backToOrders()">←</button>
+    <div>
+      <h1 id="editorTitle">Pedido</h1>
+      <div class="sub" id="editorSubtitle">Monte as quantidades</div>
+    </div>
+  </header>
+
+  <div id="statusBanner"></div>
+
+  <div class="card">
+    <div id="productList"></div>
+  </div>
+
+  <div class="total-badge" id="totalBadge"></div>
+</div>
+
+<div class="actions hidden" id="actionsBar">
+  <div class="actions-inner">
+    <button class="btn btn-secondary" onclick="clearQuantities()">Zerar</button>
+    <button class="btn btn-primary" onclick="generateText()">Gerar texto p/ WhatsApp</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>Pedido pronto</h2>
+    <div class="hint">Copie e cole no WhatsApp do vendedor</div>
+    <textarea id="outputText" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+      <button class="btn btn-primary" onclick="copyText()">Copiar texto</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="manageModalBg">
+  <div class="modal">
+    <h2>Gerenciar produtos</h2>
+    <div class="hint">Adicione, edite ou remova produtos deste fornecedor</div>
+    <div class="manage-add">
+      <input class="name" id="newProdName" type="text" placeholder="Nome do produto">
+      <input class="unit" id="newProdUnit" type="text" placeholder="Un. (cx, fd...)">
+      <button class="add-btn" onclick="addProduct()">Adicionar produto</button>
+    </div>
+    <div id="manageList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="flex:1" onclick="closeManageModal()">Concluído</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="confirmModalBg">
+  <div class="modal">
+    <h2 id="confirmTitle">Confirmar</h2>
+    <div class="hint" id="confirmMessage" style="margin-bottom:18px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="resolveConfirm(false)">Cancelar</button>
+      <button class="btn btn-primary" onclick="resolveConfirm(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "appData";
+let data = { suppliers: [] };
+let currentSupplierId = null;
+let currentOrderId = null;
+
+let confirmResolver = null;
+
+function showConfirm(message, title){
+  document.getElementById('confirmTitle').textContent = title || 'Confirmar';
+  document.getElementById('confirmMessage').textContent = message;
+  document.getElementById('confirmModalBg').classList.add('open');
+  return new Promise(resolve => { confirmResolver = resolve; });
+}
+
+function resolveConfirm(result){
+  document.getElementById('confirmModalBg').classList.remove('open');
+  if(confirmResolver){
+    const r = confirmResolver;
+    confirmResolver = null;
+    r(result);
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : str;
+  return div.innerHTML;
+}
+
+function formatDate(iso){
+  try{
+    return new Date(iso).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric'});
+  }catch(e){ return ''; }
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){
+    console.error('Erro ao salvar', e);
+    showToast('Erro ao salvar dados');
+  }
+}
+
+/* ===================== CARREGAMENTO / MIGRAÇÃO ===================== */
+
+function loadData(){
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      data = JSON.parse(saved);
+      if(!Array.isArray(data.suppliers)) data.suppliers = [];
+      migrateSuppliersToOrders();
+      renderSupplierList();
+      return;
+    }
+  }catch(e){
+    console.error(e);
+  }
+
+  // Migração da versão bem antiga (um único fornecedor Coca-Cola, sem estrutura de fornecedores)
+  try{
+    const legacyProducts = localStorage.getItem('products');
+    const legacyVendor = localStorage.getItem('vendorName');
+    const legacyLastOrder = localStorage.getItem('lastOrder');
+    if(legacyProducts){
+      const products = JSON.parse(legacyProducts).map(p => ({
+        id: p.id || crypto.randomUUID(),
+        name: p.name || 'Produto',
+        unit: p.unit || ''
+      }));
+      const legacyLast = legacyLastOrder ? JSON.parse(legacyLastOrder) : {};
+      const supplier = {
+        id: crypto.randomUUID(),
+        name: 'Coca-Cola',
+        contact: legacyVendor || '',
+        products: products,
+        orders: []
+      };
+      if(Object.keys(legacyLast).length > 0){
+        supplier.orders.push(buildOrderFromMap(supplier, legacyLast, true));
+      }
+      data.suppliers.push(supplier);
+      saveData();
+      showToast('Seus produtos antigos foram migrados para "Coca-Cola"');
+      renderSupplierList();
+      return;
+    }
+  }catch(e){
+    console.error('Erro na migração', e);
+  }
+
+  renderSupplierList();
+}
+
+// Migra fornecedores que ainda usam o modelo antigo (products[].qty + supplier.lastOrder)
+// para o novo modelo baseado em pedidos (supplier.orders[]).
+function migrateSuppliersToOrders(){
+  let changed = false;
+  data.suppliers.forEach(supplier => {
+    if(!Array.isArray(supplier.orders)){
+      supplier.orders = [];
+      changed = true;
+
+      // Pedido em aberto: produtos com qty > 0 no modelo antigo
+      const openMap = {};
+      (supplier.products || []).forEach(p => {
+        if(p.qty && p.qty > 0) openMap[p.id] = p.qty;
+      });
+      if(Object.keys(openMap).length > 0){
+        supplier.orders.push(buildOrderFromMap(supplier, openMap, false));
+      }
+
+      // Último pedido enviado (histórico), se existir
+      if(supplier.lastOrder && Object.keys(supplier.lastOrder).length > 0){
+        supplier.orders.push(buildOrderFromMap(supplier, supplier.lastOrder, true));
+      }
+
+      // Limpa campos antigos
+      (supplier.products || []).forEach(p => { delete p.qty; });
+      delete supplier.lastOrder;
+    }
+  });
+  if(changed) saveData();
+}
+
+function buildOrderFromMap(supplier, qtyMap, sent){
+  const now = new Date().toISOString();
+  const items = Object.keys(qtyMap).map(productId => {
+    const prod = (supplier.products || []).find(x => x.id === productId);
+    return {
+      productId: productId,
+      name: prod ? prod.name : 'Produto',
+      unit: prod ? prod.unit : '',
+      qty: qtyMap[productId]
+    };
+  });
+  return {
+    id: crypto.randomUUID(),
+    createdAt: now,
+    status: sent ? 'enviado' : 'aberto',
+    sentAt: sent ? now : null,
+    items: items
+  };
+}
+
+/* ===================== NAVEGAÇÃO ===================== */
+
+function showListView(){
+  currentSupplierId = null;
+  currentOrderId = null;
+  document.getElementById('listView').classList.remove('hidden');
+  document.getElementById('ordersView').classList.add('hidden');
+  document.getElementById('editorView').classList.add('hidden');
+  document.getElementById('actionsBar').classList.add('hidden');
+  renderSupplierList();
+}
+
+function showOrdersView(id){
+  currentSupplierId = id;
+  currentOrderId = null;
+  const supplier = getSupplier(id);
+  if(!supplier) return;
+  document.getElementById('listView').classList.add('hidden');
+  document.getElementById('ordersView').classList.remove('hidden');
+  document.getElementById('editorView').classList.add('hidden');
+  document.getElementById('actionsBar').classList.add('hidden');
+  document.getElementById('ordersSupplierTitle').textContent = supplier.name;
+  document.getElementById('vendorContact').value = supplier.contact || '';
+  renderOrdersList();
+}
+
+function backToOrders(){
+  showOrdersView(currentSupplierId);
+}
+
+function showEditorView(orderId){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, orderId);
+  if(!order) return;
+  currentOrderId = orderId;
+  syncOrderItemsWithCatalog(supplier, order);
+
+  document.getElementById('listView').classList.add('hidden');
+  document.getElementById('ordersView').classList.add('hidden');
+  document.getElementById('editorView').classList.remove('hidden');
+  document.getElementById('actionsBar').classList.remove('hidden');
+
+  document.getElementById('editorTitle').textContent = supplier.name;
+  document.getElementById('editorSubtitle').textContent = `Pedido de ${formatDate(order.createdAt)}`;
+
+  const banner = document.getElementById('statusBanner');
+  if(order.status === 'enviado'){
+    banner.innerHTML = `<div class="status-banner">✓ Pedido enviado em ${formatDate(order.sentAt)} — você pode alterar e gerar de novo</div>`;
+  } else {
+    banner.innerHTML = '';
+  }
+
+  renderEditorProducts();
+}
+
+function getSupplier(id){
+  return data.suppliers.find(s => s.id === id);
+}
+
+function getOrder(supplier, orderId){
+  return supplier.orders.find(o => o.id === orderId);
+}
+
+/* ===================== FORNECEDORES ===================== */
+
+function renderSupplierList(){
+  const list = document.getElementById('supplierList');
+  if(data.suppliers.length === 0){
+    list.innerHTML = '<div class="empty">Nenhum fornecedor ainda. Adicione abaixo.</div>';
+    return;
+  }
+  list.innerHTML = data.suppliers.map(s => {
+    const initial = (s.name || '?').trim().charAt(0);
+    const qtyProdutos = (s.products || []).length;
+    const qtyPedidos = (s.orders || []).length;
+    return `
+      <div class="supplier-item" onclick="showOrdersView('${s.id}')">
+        <div class="supplier-avatar">${escapeHtml(initial)}</div>
+        <div class="supplier-info">
+          <div class="supplier-name">${escapeHtml(s.name)}</div>
+          <div class="supplier-meta">${qtyProdutos} produto(s) · ${qtyPedidos} pedido(s)${s.contact ? ' · ' + escapeHtml(s.contact) : ''}</div>
+        </div>
+        <div class="chevron">›</div>
+        <button class="del-supplier" onclick="event.stopPropagation(); deleteSupplier('${s.id}')" title="Remover fornecedor">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function addSupplier(){
+  const input = document.getElementById('newSupplierName');
+  const name = input.value.trim();
+  if(!name){
+    showToast('Digite o nome do fornecedor');
+    return;
+  }
+  data.suppliers.push({
+    id: crypto.randomUUID(),
+    name: name,
+    contact: '',
+    products: [],
+    orders: []
+  });
+  input.value = '';
+  saveData();
+  renderSupplierList();
+  showToast('Fornecedor adicionado');
+}
+
+async function deleteSupplier(id){
+  const supplier = getSupplier(id);
+  if(!supplier) return;
+  const msg = `Remover "${supplier.name}", seus produtos e todo o histórico de pedidos?`;
+  const ok = await showConfirm(msg, 'Remover fornecedor');
+  if(!ok) return;
+  data.suppliers = data.suppliers.filter(s => s.id !== id);
+  saveData();
+  renderSupplierList();
+  showToast('Fornecedor removido');
+}
+
+document.getElementById('newSupplierName').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') addSupplier();
+});
+
+document.getElementById('vendorContact').addEventListener('input', (e)=>{
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  supplier.contact = e.target.value;
+  saveData();
+});
+
+/* ===================== PEDIDOS (lista por fornecedor) ===================== */
+
+function renderOrdersList(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const list = document.getElementById('ordersList');
+  const orders = [...supplier.orders].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  if(orders.length === 0){
+    list.innerHTML = '<div class="empty">Nenhum pedido ainda. Toque em "Novo pedido" pra começar.</div>';
+    return;
+  }
+  list.innerHTML = orders.map(o => {
+    const itensSelecionados = o.items.filter(i => i.qty > 0);
+    const totalQtd = itensSelecionados.reduce((sum,i)=> sum + i.qty, 0);
+    const statusLabel = o.status === 'enviado' ? 'Enviado' : 'Em aberto';
+    const statusClass = o.status === 'enviado' ? 'status-enviado' : 'status-aberto';
+    const metaText = itensSelecionados.length > 0
+      ? `${itensSelecionados.length} produto(s) · ${totalQtd} unidade(s)`
+      : 'Nenhum item ainda';
+    return `
+      <div class="order-item" onclick="showEditorView('${o.id}')">
+        <div class="order-info">
+          <div class="order-date">${formatDate(o.createdAt)}</div>
+          <div class="order-meta">${metaText}</div>
+        </div>
+        <span class="status-badge ${statusClass}">${statusLabel}</span>
+        <button class="del-order" onclick="event.stopPropagation(); deleteOrder('${o.id}')" title="Excluir pedido">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function startNewOrder(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  if((supplier.products || []).length === 0){
+    showToast('Cadastre produtos primeiro em "⚙ Produtos"');
+    return;
+  }
+  const order = {
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    status: 'aberto',
+    sentAt: null,
+    items: supplier.products.map(p => ({ productId: p.id, name: p.name, unit: p.unit, qty: 0 }))
+  };
+  supplier.orders.push(order);
+  saveData();
+  showEditorView(order.id);
+}
+
+async function deleteOrder(orderId){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const ok = await showConfirm('Excluir este pedido? Essa ação não pode ser desfeita.', 'Excluir pedido');
+  if(!ok) return;
+  supplier.orders = supplier.orders.filter(o => o.id !== orderId);
+  saveData();
+  renderOrdersList();
+  showToast('Pedido excluído');
+}
+
+/* ===================== EDITOR DE PEDIDO (quantidades) ===================== */
+
+// Garante que o pedido tenha uma entrada para cada produto atual do catálogo
+// (produtos cadastrados depois da criação do pedido entram com qty 0).
+function syncOrderItemsWithCatalog(supplier, order){
+  let changed = false;
+  supplier.products.forEach(p => {
+    const existing = order.items.find(i => i.productId === p.id);
+    if(!existing){
+      order.items.push({ productId: p.id, name: p.name, unit: p.unit, qty: 0 });
+      changed = true;
+    } else {
+      // mantém nome/unidade sincronizados com o catálogo atual
+      if(existing.name !== p.name || existing.unit !== p.unit){
+        existing.name = p.name;
+        existing.unit = p.unit;
+        changed = true;
+      }
+    }
+  });
+  if(changed) saveData();
+}
+
+function getLastSentQty(supplier, productId, excludeOrderId){
+  const sentOrders = supplier.orders
+    .filter(o => o.status === 'enviado' && o.id !== excludeOrderId)
+    .sort((a,b) => new Date(b.sentAt || b.createdAt) - new Date(a.sentAt || a.createdAt));
+  for(const o of sentOrders){
+    const item = o.items.find(i => i.productId === productId);
+    if(item && item.qty > 0) return item.qty;
+  }
+  return null;
+}
+
+function renderEditorProducts(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, currentOrderId);
+  if(!order) return;
+  const list = document.getElementById('productList');
+
+  if(supplier.products.length === 0){
+    list.innerHTML = '<div class="empty">Nenhum produto cadastrado. Toque em "← " e depois "⚙ Produtos".</div>';
+    updateTotal();
+    return;
+  }
+
+  list.innerHTML = supplier.products.map(p => {
+    const item = order.items.find(i => i.productId === p.id) || {qty:0};
+    const last = getLastSentQty(supplier, p.id, order.id);
+    const lastLabel = (last && last > 0) ? `<span class="last-qty">Última vez: ${last}</span>` : '';
+    return `
+    <div class="product">
+      <div class="product-info">
+        <div class="product-name">${escapeHtml(p.name)}</div>
+        <div class="product-unit">${escapeHtml(p.unit || 'un')} ${lastLabel}</div>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="changeQty('${p.id}', -1)">−</button>
+        <input class="qty-input" type="number" min="0" value="${item.qty}"
+               onchange="setQty('${p.id}', this.value)">
+        <button class="qty-btn" onclick="changeQty('${p.id}', 1)">+</button>
+      </div>
+    </div>
+  `;
+  }).join('');
+  updateTotal();
+}
+
+function changeQty(productId, delta){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, currentOrderId);
+  if(!order) return;
+  const item = order.items.find(i => i.productId === productId);
+  if(!item) return;
+  item.qty = Math.max(0, (item.qty || 0) + delta);
+  saveData();
+  renderEditorProducts();
+}
+
+function setQty(productId, value){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, currentOrderId);
+  if(!order) return;
+  const item = order.items.find(i => i.productId === productId);
+  if(!item) return;
+  let v = parseInt(value);
+  if(isNaN(v) || v < 0) v = 0;
+  item.qty = v;
+  saveData();
+  renderEditorProducts();
+}
+
+function updateTotal(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, currentOrderId);
+  if(!order) return;
+  const totalItens = order.items.reduce((sum,i)=> sum + (i.qty>0 ? 1 : 0), 0);
+  const totalQtd = order.items.reduce((sum,i)=> sum + (i.qty||0), 0);
+  const badge = document.getElementById('totalBadge');
+  badge.textContent = totalItens === 0 ? '' : `${totalItens} produto(s) selecionado(s) · ${totalQtd} unidade(s) no total`;
+}
+
+function clearQuantities(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, currentOrderId);
+  if(!order) return;
+  order.items.forEach(i => i.qty = 0);
+  saveData();
+  renderEditorProducts();
+  showToast('Quantidades zeradas');
+}
+
+function generateText(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const order = getOrder(supplier, currentOrderId);
+  if(!order) return;
+  const selected = order.items.filter(i => i.qty > 0);
+  if(selected.length === 0){
+    showToast('Coloque a quantidade de pelo menos um produto');
+    return;
+  }
+  const dateLabel = formatDate(order.createdAt);
+  let lines = [];
+  lines.push(`*Pedido ${supplier.name} — ${dateLabel}*`);
+  if(supplier.contact && supplier.contact.trim()){
+    lines.push(`Vendedor: ${supplier.contact.trim()}`);
+  }
+  lines.push('');
+  selected.forEach(i => {
+    lines.push(`${i.qty}x ${i.name}${i.unit ? ' (' + i.unit + ')' : ''}`);
+  });
+  const text = lines.join('\n');
+  document.getElementById('outputText').value = text;
+  document.getElementById('modalBg').classList.add('open');
+
+  order.status = 'enviado';
+  order.sentAt = new Date().toISOString();
+  saveData();
+  showEditorView(order.id);
+}
+
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('open');
+}
+
+function copyText(){
+  const textarea = document.getElementById('outputText');
+  textarea.select();
+  textarea.setSelectionRange(0, 99999);
+  try{
+    document.execCommand('copy');
+    showToast('Texto copiado!');
+  }catch(e){
+    navigator.clipboard.writeText(textarea.value).then(()=>{
+      showToast('Texto copiado!');
+    }).catch(()=>{
+      showToast('Não foi possível copiar. Selecione e copie manualmente.');
+    });
+  }
+}
+
+/* ===================== GERENCIAR PRODUTOS (catálogo) ===================== */
+
+function openManageModal(){
+  renderManageList();
+  document.getElementById('manageModalBg').classList.add('open');
+}
+
+function closeManageModal(){
+  document.getElementById('manageModalBg').classList.remove('open');
+  renderOrdersList();
+}
+
+function renderManageList(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const list = document.getElementById('manageList');
+  if(supplier.products.length === 0){
+    list.innerHTML = '<div class="empty">Nenhum produto cadastrado ainda.</div>';
+    return;
+  }
+  list.innerHTML = supplier.products.map(p => `
+    <div class="manage-row">
+      <input class="m-name" type="text" value="${escapeHtml(p.name)}"
+             onchange="editProductName('${p.id}', this.value)">
+      <input class="m-unit" type="text" value="${escapeHtml(p.unit || '')}"
+             placeholder="un."
+             onchange="editProductUnit('${p.id}', this.value)">
+      <button class="manage-del" onclick="deleteProductFromManage('${p.id}')" title="Excluir produto">✕</button>
+    </div>
+  `).join('');
+}
+
+function addProduct(){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const nameInput = document.getElementById('newProdName');
+  const unitInput = document.getElementById('newProdUnit');
+  const name = nameInput.value.trim();
+  const unit = unitInput.value.trim();
+  if(!name){
+    showToast('Digite o nome do produto');
+    return;
+  }
+  supplier.products.push({id: crypto.randomUUID(), name, unit});
+  nameInput.value = '';
+  unitInput.value = '';
+  nameInput.focus();
+  saveData();
+  renderManageList();
+}
+
+function editProductName(id, value){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const p = supplier.products.find(x => x.id === id);
+  if(!p) return;
+  const name = value.trim();
+  if(!name){ showToast('Nome não pode ficar vazio'); renderManageList(); return; }
+  p.name = name;
+  saveData();
+}
+
+function editProductUnit(id, value){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const p = supplier.products.find(x => x.id === id);
+  if(!p) return;
+  p.unit = value.trim();
+  saveData();
+}
+
+async function deleteProductFromManage(id){
+  const supplier = getSupplier(currentSupplierId);
+  if(!supplier) return;
+  const p = supplier.products.find(x => x.id === id);
+  if(!p) return;
+  const ok = await showConfirm(`Remover "${p.name}" do catálogo? Pedidos já enviados mantêm o histórico.`, 'Remover produto');
+  if(!ok) return;
+  supplier.products = supplier.products.filter(x => x.id !== id);
+  saveData();
+  renderManageList();
+}
+
+document.getElementById('newProdName').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') addProduct();
+});
+document.getElementById('newProdUnit').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') addProduct();
+});
+
+/* ===================== BACKUP ===================== */
+
+function exportBackup(){
+  const backup = {
+    tipo: 'pedidos-multi-fornecedor-v2',
+    dados: data,
+    exportadoEm: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `backup-pedidos-${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Backup baixado!');
+}
+
+function importBackup(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e){
+    try{
+      const parsed = JSON.parse(e.target.result);
+      const incoming = parsed.dados || parsed;
+      if(!incoming || !Array.isArray(incoming.suppliers)){
+        showToast('Arquivo de backup inválido');
+        return;
+      }
+      const confirmMsg = `Isso vai substituir todos os fornecedores atuais (${data.suppliers.length}) por ${incoming.suppliers.length} do backup. Continuar?`;
+      const ok = await showConfirm(confirmMsg, 'Importar backup');
+      if(!ok) return;
+      data = incoming;
+      if(!Array.isArray(data.suppliers)) data.suppliers = [];
+      migrateSuppliersToOrders();
+      saveData();
+      showListView();
+      showToast('Backup importado com sucesso!');
+    }catch(err){
+      showToast('Não foi possível ler esse arquivo');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+loadData();
+</script>
+
+</body>
+</html>
